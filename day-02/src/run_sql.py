@@ -17,7 +17,6 @@ def run_file(con, sql_path):
     query = Path(sql_path).read_text()
     return con.sql(query).df()
 
-
 def main():
     """Connect to DuckDB, register the sales view from .env, and run all .sql files."""
     raw_parquet_path = os.getenv("PARQUET_PATH")
@@ -32,6 +31,7 @@ def main():
     for path in sorted(Path(sys.argv[1]).glob("*.sql")):
         print(f"--- {path.name}")
         print(run_file(con, path))
+        print()
 
 
 if __name__ == "__main__":
