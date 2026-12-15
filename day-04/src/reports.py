@@ -56,7 +56,7 @@ def run_report(name, db_path=None, out_dir=None):
 
 def main():
     """Parse CLI arguments and run the requested report."""
-    parser = argparse.ArgumentParser(description="Run a Day 4 SQL report.")
+    parser = argparse.ArgumentParser(description="Run a SQL report.")
     parser.add_argument("--report", required=True, help="Report name without .sql")
     parser.add_argument(
         "--out-dir",
