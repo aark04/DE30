@@ -13,17 +13,53 @@ load_dotenv(BASE_DIR / ".env")
 
 def configured_path(name):
     """Resolve a path environment variable relative to BASE_DIR."""
-    pass
+    value = os.getenv(name)
+    if not value:
+        raise ValueError(f"{name} must be set in {BASE_DIR / '.env'}")
+    path = Path(value).expanduser()
+    return path if path.is_absolute() else (BASE_DIR / path).resolve()
+
+
+def resolve_out_dir(out_dir=None):
+    """Resolve the report output folder relative to BASE_DIR."""
+    if not out_dir:
+        return BASE_DIR / "reports"
+    path = Path(out_dir).expanduser()
+    return path if path.is_absolute() else (BASE_DIR / path).resolve()
 
 
 def run_report(name, db_path=None, out_dir=None):
-    """Execute sql/reports/<name>.sql against the warehouse and save a CSV."""
-    pass
+    """Execute sql/reports/<name>.sql read-only and save a CSV report."""
+    resolved_db = configured_path("DB_PATH") if db_path is None else Path(db_path)
+    resolved_out = resolve_out_dir(out_dir)
+    sql_path = BASE_DIR / "sql" / "reports" / f"{name}.sql"
+
+    sql = sql_path.read_text(encoding="utf-8")
+    resolved_db.parent.mkdir(parents=True, exist_ok=True)
+
+    con = db.connect(str(resolved_db), read_only=True)
+    try:
+        df = con.sql(sql).df()
+    finally:
+        con.close()
+
+    resolved_out.mkdir(parents=True, exist_ok=True)
+    csv_path = resolved_out / f"{name}.csv"
+    df.to_csv(csv_path, index=False)
+    return df
 
 
 def main():
     """Parse CLI arguments and run the requested report."""
-    pass
+    parser = argparse.ArgumentParser(description="Run a Day 4 SQL report.")
+    parser.add_argument("--report", required=True, help="Report name without .sql")
+    parser.add_argument(
+        "--out-dir",
+        default="reports",
+        help="Output folder relative to day-04 (default: reports)",
+    )
+    args = parser.parse_args()
+    print(run_report(args.report, out_dir=args.out_dir))
 
 
 if __name__ == "__main__":
