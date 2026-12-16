@@ -37,7 +37,7 @@ def dedupe_latest(con, table, key, order_col):
 def main():
     """Run deduplication on the target table and log completion."""
     logging.basicConfig(level=logging.INFO)
-    table = sys.argv[1] if len(sys.argv) > 1 else "staging_sales"
+    table = sys.argv[1] if len(sys.argv) > 1 else "fact_sales"
     key = sys.argv[2] if len(sys.argv) > 2 else "transaction_id"
     order_col = sys.argv[3] if len(sys.argv) > 3 else "transaction_date"
 
