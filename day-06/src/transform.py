@@ -14,4 +14,5 @@ def transform(df: pd.DataFrame) -> pd.DataFrame:
     if "amount" in out.columns:
         out["amount"] = pd.to_numeric(out["amount"], errors="coerce")
 
+    out = out.drop_duplicates()
     return out
