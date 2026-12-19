@@ -10,3 +10,4 @@ __pycache__/
 *.duckdb
 *.duckdb.wal
 reports/
+pytest.ini
